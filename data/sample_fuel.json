@@ -1,0 +1,26 @@
+{
+  "_comment": "오피넷 유가 샘플(데모용). 실제값은 OPINET_API_KEY 설정 시 live. 단위 원/L.",
+  "updated": "2026-03-31",
+  "sido_avg": {
+    "서울": {"gasoline": 1721, "diesel": 1612},
+    "경기": {"gasoline": 1664, "diesel": 1553},
+    "인천": {"gasoline": 1655, "diesel": 1544},
+    "강원": {"gasoline": 1689, "diesel": 1579},
+    "부산": {"gasoline": 1672, "diesel": 1561},
+    "대구": {"gasoline": 1658, "diesel": 1548},
+    "제주": {"gasoline": 1735, "diesel": 1628}
+  },
+  "cheapest": {
+    "경기": [
+      {"name": "새벌주유소", "addr": "경기 성남시 중원구 광명로 123", "brand": "알뜰", "gasoline": 1559},
+      {"name": "행복셀프주유소", "addr": "경기 수원시 권선구 경수대로 456", "brand": "S-OIL", "gasoline": 1571},
+      {"name": "광교셀프주유소", "addr": "경기 용인시 수지구 포은대로 78", "brand": "GS칼텍스", "gasoline": 1575},
+      {"name": "동탄알뜰주유소", "addr": "경기 화성시 동탄대로 910", "brand": "알뜰", "gasoline": 1578},
+      {"name": "평촌주유소", "addr": "경기 안양시 동안구 시민대로 222", "brand": "현대오일뱅크", "gasoline": 1583}
+    ],
+    "서울": [
+      {"name": "양재셀프주유소", "addr": "서울 서초구 강남대로 11", "brand": "알뜰", "gasoline": 1639},
+      {"name": "구로주유소", "addr": "서울 구로구 경인로 222", "brand": "S-OIL", "gasoline": 1651}
+    ]
+  }
+}

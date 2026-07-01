@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Card-Reco — 소비패턴 종합 카드 추천</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --panel:#fff; --line:#e2e8f0; --txt:#1e293b;
+    --muted:#64748b; --brand:#145CE6; --hot:#e8590c; --hotbg:#fff4ec;
+    --good:#0ca678; --warn:#e03131; --chip:#eef2ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+  header{background:var(--brand);color:#fff;padding:20px 24px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:6px 0 0;font-size:13px;opacity:.9}
+  .wrap{max-width:1000px;margin:0 auto;padding:22px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .panel h2{margin:0 0 14px;font-size:15px}
+  .cohort{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+  .cohort label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+  select,input{padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:13px}
+  .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px}
+  .row{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+  .row .cat{flex:1;font-size:12.5px;font-weight:600}
+  .row input{width:96px;text-align:right}
+  .bar{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:12px;flex-wrap:wrap}
+  .total{font-size:14px;color:var(--muted)}.total b{color:var(--txt);font-size:16px}
+  button{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer}
+  button:hover{filter:brightness(1.08)}
+  .ghost{background:#eef2ff;color:var(--brand);padding:8px 14px;font-size:12px}
+  .source{font-size:12px;color:var(--muted);margin:6px 2px 14px}.source b{color:var(--hot)}
+  table.cmp{border-collapse:collapse;width:100%;font-size:12.5px}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:7px 9px;text-align:center}
+  table.cmp th{background:#f8fafc}table.cmp td.label{background:#f8fafc;font-weight:600;text-align:left;white-space:nowrap}
+  table.cmp .win{color:var(--good);font-weight:800}
+  .vs td{text-align:left}.mini{display:inline-block;height:8px;border-radius:4px;background:var(--brand);vertical-align:middle}
+  .mini.avg{background:#cbd5e1}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start}
+  .card.hot{border-color:var(--hot);background:var(--hotbg)}
+  .card img{width:64px;height:40px;object-fit:contain;flex-shrink:0;border-radius:6px}
+  .rank{font-size:20px;font-weight:800;color:var(--brand);width:24px;flex-shrink:0;text-align:center}
+  .card .name{font-weight:700;font-size:15px}.card .company{font-size:12px;color:var(--muted);margin:2px 0 6px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .badge{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--chip);color:var(--brand)}
+  .badge.hot{background:var(--hot);color:#fff}.badge.warn{background:#fff0f0;color:var(--warn)}
+  .rates{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+  .rate{font-size:11px;padding:2px 7px;border-radius:6px;background:#f1f5f9;color:#475569}
+  .rate.spec{background:#e7f5ff;color:#1c7ed6;font-weight:700}
+  .metric{margin-left:auto;text-align:right;flex-shrink:0;min-width:124px}
+  .metric .net{font-size:18px;font-weight:800;color:var(--good)}.metric .net.neg{color:var(--warn)}
+  .metric .sub{font-size:11px;color:var(--muted);margin-top:2px}.metric button{margin-top:6px}
+  .empty{text-align:center;color:var(--muted);padding:40px}
+  .note{font-size:11px;color:var(--muted);margin-top:8px}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .overlay.on{display:flex}
+  .modal{background:#fff;border-radius:14px;max-width:680px;width:100%;max-height:86vh;overflow:auto;padding:22px}
+  .modal h3{margin:0 0 4px}.modal .close{float:right;background:#f1f5f9;color:#334155;padding:6px 12px}
+  .bgroup{border-top:1px solid var(--line);padding:12px 0}.bgroup .bt{font-weight:700;font-size:14px;margin-bottom:6px}
+  .modal table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}
+  .modal table td,.modal table th{border:1px solid var(--line);padding:5px 7px}
+</style>
+</head>
+<body>
+<header>
+  <h1>💳 Card-Reco</h1>
+  <p>소비패턴(영역별 금액) + 카드 혜택 + 토스 실시간 프로모션 + 경기 카드소비 평균을 종합해 최적 카드를 추천합니다.</p>
+</header>
+
+<div class="wrap">
+  <div class="panel">
+    <h2>① 소비패턴 입력 — 표준 16개 영역</h2>
+    <div class="cohort">
+      <div><label>연령대(코드)</label><select id="age"></select></div>
+      <div><label>성별</label><select id="sex"><option value="M">남</option><option value="F">여</option></select></div>
+      <div><label>월 예산(원)</label><input id="budget" type="number" value="1500000" step="100000" style="width:120px"/></div>
+      <div><label>내 지역(시군구)</label><select id="region"></select></div>
+      <button class="ghost" onclick="fillAvg()">또래 평균으로 채우기</button>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="bar">
+      <div class="total">총 소비: <b id="total">0</b> 원</div>
+      <button onclick="run()">종합 분석 → 카드 추천</button>
+    </div>
+    <div class="note">※ '또래 평균'은 경기 신한카드 소비 데이터(2026.1~3) 기준. <b>가맹점 소재지 기준</b>이라 온라인·전문서비스가 크게 잡히는 점 감안. 혜택율은 원본값 그대로(보정 전).</div>
+  </div>
+
+  <div class="source" id="source"></div>
+  <div class="panel" id="vsBox" style="display:none"><h2>② 내 소비 vs 또래 평균</h2><div id="vs"></div></div>
+  <div class="panel" id="compareBox" style="display:none"><h2>③ Top 3 비교</h2><div id="compare"></div></div>
+  <div class="panel" id="fuelBox" style="display:none"><h2>④ 주유 정보 — 내 지역 최저가 + 카드 할인</h2><div id="fuel"></div></div>
+  <div class="panel" id="mktBox" style="display:none"><h2>⑤ 내 지역 혜택 가맹점 (1위 카드 기준)</h2><div id="mkt"></div></div>
+  <div id="results"></div>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+
+<script>
+let CATS=[], LAST=null, LASTAVG=null;
+const won=n=>(n||0).toLocaleString('ko-KR');
+const pct=r=>(r*100).toFixed(r*100%1?1:0)+'%';
+
+async function init(){
+  const m=await (await fetch('/api/spending-meta')).json();
+  CATS=m.categories;
+  document.getElementById('age').innerHTML=m.ages.map(a=>`<option value="${a}">코드 ${a}</option>`).join('');
+  document.getElementById('age').value = m.ages.includes('05')?'05':m.ages[0];
+  document.getElementById('rows').innerHTML=CATS.map(c=>`
+    <div class="row"><span class="cat">${c}</span>
+      <input type="number" min="0" step="10000" data-cat="${c}" value="0" oninput="updateTotal()"/></div>`).join('');
+  const reg=await (await fetch('/api/regions')).json();
+  document.getElementById('region').innerHTML=reg.regions.map(r=>`<option>${r}</option>`).join('');
+  fillAvg();
+}
+function collect(){const o={};document.querySelectorAll('#rows input').forEach(el=>{const v=parseInt(el.value||'0',10);if(v>0)o[el.dataset.cat]=v;});return o;}
+function updateTotal(){document.getElementById('total').textContent=won(Object.values(collect()).reduce((a,b)=>a+b,0));}
+
+async function fillAvg(){
+  const age=document.getElementById('age').value, sex=document.getElementById('sex').value, budget=document.getElementById('budget').value;
+  const j=await (await fetch(`/api/avg-spending?age=${age}&sex=${sex}&budget=${budget}`)).json();
+  LASTAVG=j;
+  document.querySelectorAll('#rows input').forEach(el=>{ el.value = j.prefill[el.dataset.cat]||0; });
+  updateTotal();
+}
+
+async function run(){
+  const spending=collect();
+  const age=document.getElementById('age').value, sex=document.getElementById('sex').value, budget=document.getElementById('budget').value;
+  const [rec, avg] = await Promise.all([
+    fetch('/api/recommend-profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({spending})}).then(r=>r.json()),
+    fetch(`/api/avg-spending?age=${age}&sex=${sex}&budget=${budget}`).then(r=>r.json()),
+  ]);
+  LAST=rec; LASTAVG=avg;
+  const liveTag=rec.source.startsWith('live')?'실시간(live)':'샘플(sample)';
+  document.getElementById('source').innerHTML=`데이터 출처: <b>${liveTag}</b> · 총 소비 <b>${won(rec.total_spending)}원</b> · 분석 카드 ${rec.count}개`;
+  renderVs(spending, avg.shares);
+  renderCompare(rec.results.slice(0,3), Object.keys(spending));
+  renderList(rec.results);
+  renderFuel(spending, rec.results[0]);
+  renderMarkets(rec.results[0]);
+}
+
+/* ④ 주유 정보 */
+async function renderFuel(spending, top){
+  const box=document.getElementById('fuelBox');
+  if(!(spending['주유·자동차']>0)){ box.style.display='none'; return; }
+  const f=await (await fetch('/api/fuel?sido=경기')).json();
+  const avg=(f.sido_avg['경기']||{}).gasoline;
+  const list=(f.cheapest||[]).map(s=>`<tr><td class="label">${s.name}</td><td>${s.brand||'-'}</td><td>${won(s.gasoline)}원/L</td><td style="font-size:11px;color:var(--muted)">${s.addr||''}</td></tr>`).join('');
+  const fuelRate=top&&top.per_category['주유·자동차']?pct(top.per_category['주유·자동차'].rate):'-';
+  box.style.display='block';
+  document.getElementById('fuel').innerHTML=
+    `<div class="note">출처: ${f.source.startsWith('live')?'실시간(live)':'샘플(sample)'} · 경기 평균 휘발유 <b>${won(avg)}원/L</b> · 1위 카드 주유 혜택율 <b>${fuelRate}</b><br>→ <b>최저가 주유소에서 ${top?top.card_name:'추천카드'}로 결제</b> = 최저가 + 카드할인 동시 적용</div>
+     <table class="cmp" style="margin-top:8px"><tr><th class="label">주유소</th><th>브랜드</th><th>휘발유가</th><th>주소</th></tr>${list||'<tr><td colspan=4>데이터 없음</td></tr>'}</table>`;
+}
+
+/* ⑤ 내 지역 혜택 가맹점 */
+async function renderMarkets(top){
+  const box=document.getElementById('mktBox');
+  const region=document.getElementById('region').value;
+  const m=await (await fetch(`/api/markets?region=${encodeURIComponent(region)}`)).json();
+  const covered=new Set(top?Object.keys(top.per_category).filter(k=>top.per_category[k].specific):[]);
+  const chips=Object.entries(m.counts).map(([k,v])=>
+    `<span class="rate ${covered.has(k)?'spec':''}">${k} ${v}곳${covered.has(k)?' ✓':''}</span>`).join('');
+  box.style.display='block';
+  document.getElementById('mkt').innerHTML=
+    `<div class="note">출처: ${m.source==='live'?'실시간(live)':'샘플(sample)'} · <b>${region}</b> 가맹점 분포. ✓ = 1위 카드(${top?top.card_name:'-'})가 혜택 주는 영역</div>
+     <div class="rates" style="margin-top:8px">${chips||'데이터 없음'}</div>`;
+}
+
+/* ② 내 소비 vs 또래 평균 */
+function renderVs(spending, avgShares){
+  const total=Object.values(spending).reduce((a,b)=>a+b,0)||1;
+  const rows=CATS.filter(c=>(spending[c]||0)>0 || (avgShares[c]||0)>0.01).map(c=>{
+    const mine=(spending[c]||0)/total, av=avgShares[c]||0;
+    return `<tr><td class="label">${c}</td>
+      <td style="width:38%"><span class="mini" style="width:${Math.round(mine*160)}px"></span> ${pct(mine)}</td>
+      <td style="width:38%"><span class="mini avg" style="width:${Math.round(av*160)}px"></span> ${pct(av)}</td></tr>`;
+  }).join('');
+  document.getElementById('vs').innerHTML=`<table class="cmp vs"><tr><th class="label">카테고리</th><th>내 비중</th><th>또래 평균</th></tr>${rows}</table>`;
+  document.getElementById('vsBox').style.display='block';
+}
+
+/* ③ Top3 비교 */
+function renderCompare(top3, cats){
+  const box=document.getElementById('compareBox');
+  if(top3.length<2){box.style.display='none';return;}
+  box.style.display='block';
+  const maxNet=Math.max(...top3.map(c=>c.net_monthly_benefit));
+  const head=`<tr><th class="label">항목</th>${top3.map(c=>`<th>${c.card_name}</th>`).join('')}</tr>`;
+  const rows=[`<tr><td class="label">최대 예상 월 이득</td>${top3.map(c=>`<td class="${c.net_monthly_benefit===maxNet?'win':''}">${won(c.net_monthly_benefit)}원</td>`).join('')}</tr>`,
+    `<tr><td class="label">연회비</td>${top3.map(c=>`<td>${c.annual_fee||'-'}</td>`).join('')}</tr>`,
+    `<tr><td class="label">전월실적</td>${top3.map(c=>`<td>${won(c.pre_month_money)}원</td>`).join('')}</tr>`];
+  for(const cat of cats){rows.push(`<tr><td class="label">${cat} 혜택율</td>${top3.map(c=>{const pc=c.per_category[cat];return pc?`<td class="${pc.specific?'win':''}">${pct(pc.rate)}</td>`:'<td>-</td>';}).join('')}</tr>`);}
+  document.getElementById('compare').innerHTML=`<table class="cmp">${head}${rows.join('')}</table>`;
+}
+
+/* 추천 리스트 */
+function renderList(results){
+  const box=document.getElementById('results');
+  if(!results.length){box.innerHTML='<div class="empty">매칭되는 카드가 없어요.</div>';return;}
+  box.innerHTML=results.map((c,i)=>{
+    const badges=c.reasons.map(t=>`<span class="badge ${t.startsWith('🔥')?'hot':(t.startsWith('⚠️')?'warn':'')}">${t}</span>`).join('');
+    const rates=Object.entries(c.per_category).map(([k,v])=>`<span class="rate ${v.specific?'spec':''}">${k} ${pct(v.rate)}</span>`).join('');
+    return `<div class="card ${c.has_live_promo?'hot':''}"><div class="rank">${i+1}</div>
+      <img src="${c.card_img||''}" onerror="this.style.visibility='hidden'"/>
+      <div style="flex:1;min-width:0"><div class="name">${c.card_name}</div>
+        <div class="company">${c.company} · 연회비 ${c.annual_fee||'-'}</div>
+        <div class="badges">${badges}</div><div class="rates">${rates}</div></div>
+      <div class="metric"><div class="net ${c.net_monthly_benefit<0?'neg':''}">${c.net_monthly_benefit>=0?'+':''}${won(c.net_monthly_benefit)}원</div>
+        <div class="sub">예상 월 이득 (한도 반영)</div>
+        <div class="sub">혜택 ${won(c.est_monthly_benefit)} − 연회비/월 ${won(c.monthly_fee)}</div>
+        <div class="sub">월 한도 ${won(c.monthly_cap)}원 (${c.cap_source==='card'?'카드명시':'기본가정'})</div>
+        <button class="ghost" onclick="openDetail(${c.idx})">혜택 상세</button></div></div>`;
+  }).join('');
+}
+
+/* 상세 모달 */
+async function openDetail(idx){
+  const m=document.getElementById('modal');m.innerHTML='<div>불러오는 중…</div>';
+  document.getElementById('overlay').classList.add('on');
+  const d=await (await fetch('/api/card/'+idx)).json();
+  const rateChips=Object.entries(d.category_rates||{}).map(([k,v])=>`<span class="rate spec">${k} ${pct(v)}</span>`).join('')||'<span class="note">카테고리 특화 혜택 없음</span>';
+  const struct=(d.benefits||[]).map(b=>`<li>${b.type||''} — ${b.target||''} ${b.rate?('<b>'+pct(b.rate)+'</b>'):''}</li>`).join('');
+  const keyb=(d.key_benefit||[]).map(k=>`<div class="bgroup"><div class="bt">${k.title||''}</div>${k.info||''}</div>`).join('');
+  m.innerHTML=`<button class="close" onclick="closeModal()">닫기 ✕</button>
+    <h3>${d.card_name}</h3>
+    <div style="color:var(--muted);font-size:12px">${d.company} · 전월실적 ${d.pre_month_condition||'-'}</div>
+    <div class="bgroup"><div class="bt">카테고리별 혜택율</div><div class="rates">${rateChips}</div></div>
+    <div class="bgroup"><div class="bt">대표 혜택 구조</div><ul style="margin:4px 0;padding-left:18px;font-size:13px">${struct||'<li>정보 없음</li>'}</ul></div>
+    <div class="bt" style="border-top:1px solid var(--line);padding-top:12px">전월실적별 한도·상세</div>${keyb||'<div class="note">상세 한도표 없음</div>'}`;
+}
+function closeModal(){document.getElementById('overlay').classList.remove('on');}
+
+init();
+</script>
+</body>
+</html>

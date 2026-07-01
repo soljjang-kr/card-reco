@@ -1,0 +1,20 @@
+{
+  "_comment": "토스페이먼츠 GET /v1/promotions/card 응답 예시. 데모용으로 dueDate를 미래로 수정함(원 문서 예시는 2024-02-29).",
+  "discountCards": [
+    {"companyCode": "71", "issuerCode": null, "discountCode": "12860", "dueDate": "2026-12-31", "minimumPaymentAmount": 1000, "maximumPaymentAmount": 99999999, "balance": 1000000, "discountAmount": 500, "currency": "KRW"},
+    {"companyCode": "31", "issuerCode": null, "discountCode": "12861", "dueDate": "2026-12-31", "minimumPaymentAmount": 2000, "maximumPaymentAmount": 99999999, "balance": 1000000, "discountAmount": 600, "currency": "KRW"},
+    {"companyCode": "51", "issuerCode": null, "discountCode": "12862", "dueDate": "2026-12-31", "minimumPaymentAmount": 5000, "maximumPaymentAmount": 500000, "balance": 1000000, "discountAmount": 1000, "currency": "KRW"},
+    {"companyCode": "61", "issuerCode": null, "discountCode": "12864", "dueDate": "2026-12-31", "minimumPaymentAmount": 10000, "maximumPaymentAmount": 888888888, "balance": 1000000, "discountAmount": 1000, "currency": "KRW"}
+  ],
+  "interestFreeCards": [
+    {"companyCode": "11", "issuerCode": null, "dueDate": "2026-12-31", "installmentFreeMonths": [2, 3, 4, 5], "minimumPaymentAmount": 50000, "currency": "KRW"},
+    {"companyCode": "31", "issuerCode": null, "dueDate": "2026-12-31", "installmentFreeMonths": [2, 3, 4, 5, 6], "minimumPaymentAmount": 50000, "currency": "KRW"},
+    {"companyCode": "33", "issuerCode": null, "dueDate": "2026-12-31", "installmentFreeMonths": [2, 3, 4, 5, 6], "minimumPaymentAmount": 50000, "currency": "KRW"},
+    {"companyCode": "35", "issuerCode": null, "dueDate": "2026-12-31", "installmentFreeMonths": [2, 3], "minimumPaymentAmount": 50000, "currency": "KRW"},
+    {"companyCode": "36", "issuerCode": null, "dueDate": "2026-12-31", "installmentFreeMonths": [2, 3, 4, 5, 6], "minimumPaymentAmount": 50000, "currency": "KRW"},
+    {"companyCode": "41", "issuerCode": null, "dueDate": "2026-12-31", "installmentFreeMonths": [2, 3, 4, 5, 6], "minimumPaymentAmount": 50000, "currency": "KRW"},
+    {"companyCode": "46", "issuerCode": null, "dueDate": "2026-12-31", "installmentFreeMonths": [2, 3], "minimumPaymentAmount": 50000, "currency": "KRW"},
+    {"companyCode": "71", "issuerCode": null, "dueDate": "2026-12-31", "installmentFreeMonths": [2, 3, 4], "minimumPaymentAmount": 50000, "currency": "KRW"},
+    {"companyCode": "91", "issuerCode": null, "dueDate": "2026-12-31", "installmentFreeMonths": [2, 3, 4, 5, 6], "minimumPaymentAmount": 50000, "currency": "KRW"}
+  ]
+}
